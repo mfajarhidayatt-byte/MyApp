@@ -32,8 +32,16 @@ button,input,select{font:inherit}
 .header-inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
 .logo-section{display:flex;align-items:center;gap:12px;min-width:0}
 .logo-icon{width:42px;height:42px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;color:#fff;box-shadow:0 4px 15px rgba(37,99,235,.3)}
+.logo-btn{flex:none;padding:0;border:0;background:none;border-radius:22%;line-height:0;cursor:pointer;transition:var(--tr)}
+.logo-btn:active{transform:scale(.92)}
+.logo-btn:focus-visible{outline:2px solid var(--primary-light);outline-offset:3px}
+.logo-btn:disabled{cursor:default;transform:none}
 img.logo-icon{display:block;object-fit:cover;background:none;border-radius:22%}
-#splash img.logo-icon{border-radius:22%}
+#splash .logo-btn{flex:none;padding:0;border:0;background:none;border-radius:22%;line-height:0;cursor:pointer;transition:var(--tr)}
+.logo-btn:active{transform:scale(.92)}
+.logo-btn:focus-visible{outline:2px solid var(--primary-light);outline-offset:3px}
+.logo-btn:disabled{cursor:default;transform:none}
+img.logo-icon{border-radius:22%}
 .logo-text h1{font-size:16px;font-weight:700;line-height:1.2}
 .logo-text span{font-size:11px;color:var(--tx2)}
 .user-section{display:flex;align-items:center;gap:10px;flex:none}
@@ -150,11 +158,14 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
   .logo-icon{width:36px;height:36px;border-radius:10px}
   .logo-text h1{font-size:14px}.logo-text span,#nm{display:none}
   main{padding:16px 12px max(100px,calc(60px + env(safe-area-inset-bottom)))}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
   .app-item{padding:10px 2px;gap:8px}
   .app-icon-wrap{width:clamp(60px,18vw,82px);height:clamp(60px,18vw,82px);font-size:clamp(22px,9vw,38px);border-radius:18px}
   .ed{right:calc(50% - clamp(30px,9vw,41px) - 6px)}.rm{left:calc(50% - clamp(30px,9vw,41px) - 6px)}
   .app-label{font-size:11px}
+  #tabs{gap:6px;margin-bottom:10px}
+  #tabs button{padding:4px 11px;font-size:12px}
+  .search{margin-bottom:16px}
   .sk{height:90px}
   #fab{right:18px;bottom:calc(20px + env(safe-area-inset-bottom))}
 }
@@ -166,12 +177,11 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 
 <header class="header"><div class="header-inner">
   <div class="logo-section">
-    <img class="logo-icon" src="icon-192.png" alt="" draggable="false">
+    <button class="logo-btn" id="bl" title="Login" aria-label="Login"><img class="logo-icon" src="icon-192.png" alt="" draggable="false"></button>
     <div class="logo-text"><h1>MyApp</h1></div>
   </div>
   <div class="user-section">
     <button class="ib" id="bi" hidden title="Pasang aplikasi"><span class="material-icons-round">download</span></button>
-    <button class="btn-login" id="bl"><span class="material-icons-round">lock</span>Login</button>
     <div id="ex" hidden><button class="chip" id="cx">Batal</button><button class="btn-login" id="ok"><span class="material-icons-round">check</span>Selesai</button></div>
     <div id="uw" hidden>
       <div style="text-align:right"><div id="nm"></div><span id="rb" class="badge"></span></div>
@@ -260,7 +270,7 @@ async function go(fn, msg, after = load) {
 
 function ui() {
   const l = lv(), e = !!E;
-  $('#bl').hidden = l > 0 || e; $('#uw').hidden = !l || e; $('#bo').hidden = !l; $('#bu').hidden = l < 2;
+  $('#bl').disabled = l > 0; $('#bl').title = l ? 'MyApp' : 'Login'; $('#uw').hidden = !l || e; $('#bo').hidden = !l; $('#bu').hidden = l < 2;
   $('#fab').hidden = !l || e; $('#be').hidden = !l || e; $('#ex').hidden = !e; $('#hint').hidden = !e;
   $('.search').hidden = e; $('#tabs').hidden = e; document.body.classList.toggle('edit', e);
   $('#nm').textContent = l ? S.nama : ''; $('#rb').textContent = l ? S.role.replace('_', ' ') : ''; $('#rb').className = 'badge ' + (S.role || '');

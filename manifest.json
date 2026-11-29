@@ -1,7 +1,7 @@
 {
   "name": "MyApp",
   "short_name": "MyApp",
-  "description": "Portal aplikasi pegawai",
+  "description": "Aplikasi pribadi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

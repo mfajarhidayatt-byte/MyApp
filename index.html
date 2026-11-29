@@ -368,7 +368,12 @@ document.onclick = e => {
   else if (d.u) editUser(+d.u);
   else if (d.x && confirm('Hapus pengguna ini?')) go(() => api('delUser', { row: +d.x }), 'Terhapus', users);
 };
-document.querySelectorAll('dialog').forEach(d => d.onclick = e => e.target === d && d.close());
+document.querySelectorAll('dialog').forEach(d => {
+  let down;
+  d.addEventListener('pointerdown', e => down = e.target === d && (r => e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)(d.getBoundingClientRect()));
+  d.addEventListener('click', e => { if (down && e.target === d) d.close(); down = 0; });
+});
+$('#dLogin').addEventListener('close', () => $('#fLogin').reset());
 $('#q').oninput = e => { q = e.target.value.trim(); grid(); };
 $('#bl').onclick = () => { $('#dLogin').showModal(); $('#pin').focus(); };
 $('#bo').onclick = () => logout();
@@ -378,7 +383,9 @@ $('#fLogin').onsubmit = e => {
   e.preventDefault();
   go(async () => {
     const r = await api('login', { pin: $('#pin').value });
-    S = { token: r.token, nama: r.nama, role: r.role }; put('ak_s', S);
+    const role = String(r.role || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    if (!r.token || !RANK[role]) throw new Error('Role akun tidak dikenali');
+    S = { token: r.token, nama: r.nama, role }; put('ak_s', S);
     e.target.reset(); $('#dLogin').close(); ui();
   }, 'Selamat datang');
 };
@@ -387,13 +394,6 @@ $('#fLogin').onsubmit = e => {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; $('#bi').hidden = false; });
 $('#bi').onclick = () => { ip.prompt(); $('#bi').hidden = true; };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-
-const tick = () => {
-  const d = new Date();
-  $('#ck').textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
-  $('#dt').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
-};
-tick(); setInterval(tick, 15000);
 
 ui(); load();
 addEventListener('load', () => setTimeout(() => $('#splash').classList.add('out'), 700));

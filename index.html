@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MyApp</title>
 <meta name="description" content="MyApp — portal aplikasi pegawai">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#312e81">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://script.google.com">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MyApp">
@@ -13,60 +14,80 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#0b1220;--card:#151f33;--tx:#e8eefc;--mu:#8da0c4;--ac:#3b82f6;--bd:#243049}
-@media(prefers-color-scheme:light){:root{--bg:#f3f6fc;--card:#fff;--tx:#0f1a2e;--mu:#5b6b8a;--bd:#dde5f3}}
+:root{--w1:#312e81;--w2:#0e7490;--w3:#047857;--gl:rgba(255,255,255,.2);--bd:rgba(255,255,255,.28);--pn:rgba(30,34,52,.78);--pt:#fff;--fd:rgba(120,120,128,.28)}
+@media(prefers-color-scheme:light){:root{--w1:#6366f1;--w2:#22d3ee;--w3:#34d399;--pn:rgba(250,250,253,.88);--pt:#111827;--fd:rgba(120,120,128,.16)}}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font:15px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;padding-top:env(safe-area-inset-top)}
-header{display:flex;align-items:center;gap:8px;padding:12px 16px;position:sticky;top:0;background:var(--bg);z-index:5}
-header img{width:36px;height:36px;border-radius:10px}
-h1{font-size:20px;flex:1}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--ac);color:#fff}
-button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
-button.r{background:#ef4444}
+html{background:var(--w1)}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:#fff;min-height:100dvh;
+  background:radial-gradient(520px 420px at 90% 8%,#ffffff2a,transparent),radial-gradient(520px 520px at 5% 95%,#00000040,transparent),linear-gradient(160deg,var(--w1),var(--w2) 55%,var(--w3)) fixed;-webkit-tap-highlight-color:transparent}
+header{text-align:center;padding:calc(env(safe-area-inset-top) + 22px) 20px 10px}
+#ck{display:block;font-size:68px;font-weight:300;letter-spacing:-2px;line-height:1}
+#dt{display:block;opacity:.9;margin-top:4px}
+#nm{display:inline-block;margin-top:10px;padding:3px 12px;border-radius:99px;background:var(--gl);border:1px solid var(--bd);font-size:12px}
+#nm:empty{display:none}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:#0a84ff;color:#fff;font-weight:600}
+button.g{background:var(--fd);color:var(--pt)}
+button.r{background:#ff453a}
 button:disabled{opacity:.5}
-input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card)}
-main{max-width:820px;margin:auto;padding:0 16px 96px}
-#tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
-#tabs button{white-space:nowrap;background:var(--card);color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:6px 14px}
-#tabs .on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:18px 8px}
-.t{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;cursor:pointer;padding:4px}
-.ic{width:60px;height:60px;border-radius:16px;background:var(--card);border:1px solid var(--bd);display:grid;place-items:center;font-size:30px;overflow:hidden}
+input,select{width:100%;padding:11px 12px;border-radius:12px;border:0;background:var(--fd);color:var(--pt)}
+main{max-width:520px;margin:auto;padding:6px 20px 140px}
+#q{background:var(--gl);border:1px solid var(--bd);color:#fff;text-align:center;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#q::placeholder{color:#ffffffbb}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 18px;scrollbar-width:none}
+#tabs button{white-space:nowrap;background:var(--gl);color:#fff;border:1px solid var(--bd);border-radius:99px;padding:6px 14px;font-weight:500;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#tabs .on{background:#fff;color:#111827}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.t{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;animation:pop .4s both;animation-delay:calc(var(--i,0) * 22ms)}
+.ic{width:100%;max-width:66px;aspect-ratio:1;border-radius:22.5%;display:grid;place-items:center;font-size:33px;overflow:hidden;box-shadow:0 5px 14px #0004,inset 0 1px 0 #fff7;transition:transform .15s}
 .ic img{width:100%;height:100%;object-fit:cover}
-.t b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.ed{position:absolute;top:0;right:6px;width:24px;height:24px;padding:0;border-radius:50%;font-size:12px}
-.sk{height:84px;border-radius:16px;background:var(--card);animation:p 1s infinite alternate}
-@keyframes p{to{opacity:.35}}
-.mu,small{color:var(--mu)}
-dialog{border:1px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);padding:18px;width:min(92vw,420px);margin:auto}
-dialog::backdrop{background:#0009}
+.t:active .ic{transform:scale(.88)}
+.t b{max-width:100%;font-size:11.5px;font-weight:500;line-height:1.15;text-shadow:0 1px 3px #0009;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.fo{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;align-content:start;background:var(--gl);border:1px solid var(--bd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.mi{aspect-ratio:1;border-radius:22%;display:grid;place-items:center;font-size:12px;overflow:hidden}
+.mi img{width:100%;height:100%;object-fit:cover}
+.ed{position:absolute;top:-6px;right:calc(50% - 40px);width:22px;height:22px;padding:0;border-radius:50%;font-size:11px;background:#fff;color:#111827;box-shadow:0 1px 5px #0006}
+.sk{height:84px;border-radius:18px;background:#ffffff33;animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.4}}
+.mu{opacity:.85;grid-column:1/-1;text-align:center}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:14px;padding:12px 16px;border-radius:32px;background:var(--gl);border:1px solid var(--bd);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);z-index:6}
+#dock button{width:58px;height:58px;padding:0;border-radius:22.5%;font-size:26px;background:linear-gradient(160deg,#ffffff66,#ffffff22);box-shadow:inset 0 1px 0 #fff7,0 3px 8px #0003;transition:transform .15s}
+#dock button:active{transform:scale(.88)}
+#bl{background:linear-gradient(160deg,#60a5fa,#2563eb)!important}
+#fab{background:linear-gradient(160deg,#4ade80,#16a34a)!important}
+#bo{background:linear-gradient(160deg,#fb7185,#e11d48)!important}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pn);color:var(--pt);padding:9px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:99;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+dialog{border:1px solid var(--bd);border-radius:28px;background:var(--pn);color:var(--pt);padding:20px;width:min(92vw,400px);margin:auto;backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%)}
+dialog[open]{animation:pop .25s}
+dialog::backdrop{background:#0006;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog h3{font-weight:600}
+dialog small{opacity:.6}
+#dF{background:rgba(255,255,255,.2);color:#fff;border-radius:34px;width:min(92vw,380px)}
+#dF h3{text-align:center;font-weight:500;font-size:20px}
 .f{display:grid;gap:10px}
 .row{display:flex;gap:8px;justify-content:flex-end}
 #ul{list-style:none;padding:0;display:grid;gap:6px}
-#ul li{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
-#ul button{padding:5px 9px}
-#fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;font-size:28px;padding:0;box-shadow:0 6px 18px #0006}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#111d;color:#fff;padding:9px 16px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
-#toast.on{opacity:1}
+#ul li{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;background:var(--fd)}
+#ul button{padding:5px 10px}
 </style>
 </head>
 <body>
-<header>
-  <img src="icon-192.png" alt="">
-  <h1>MyApp</h1>
-  <button id="bi" class="g" hidden>Pasang</button>
-  <button id="bu" class="g" hidden title="Pengguna">👥</button>
-  <button id="bl">Login</button>
-  <span id="me" hidden><small id="nm"></small> <button id="bo" class="g">Keluar</button></span>
-</header>
+<header><b id="ck"></b><small id="dt"></small><span id="nm"></span></header>
 <main>
-  <input id="q" type="search" placeholder="Cari aplikasi…" autocomplete="off">
+  <input id="q" type="search" placeholder="🔍  Cari aplikasi" autocomplete="off">
   <nav id="tabs"></nav>
   <div id="grid" class="grid"></div>
 </main>
-<button id="fab" hidden title="Tambah aplikasi">＋</button>
+<nav id="dock">
+  <button id="bi" hidden title="Pasang aplikasi">⬇️</button>
+  <button id="bu" hidden title="Pengguna">👥</button>
+  <button id="fab" hidden title="Tambah aplikasi">＋</button>
+  <button id="bl" title="Login">🔐</button>
+  <button id="bo" hidden title="Keluar">🚪</button>
+</nav>
 <div id="toast"></div>
 
 <dialog id="dLogin"><form id="fLogin" class="f"><h3>Login</h3>
@@ -97,8 +118,7 @@ dialog::backdrop{background:#0009}
   </form>
 </div></dialog>
 
-<dialog id="dF"><div class="f"><h3 id="ft"></h3><div id="fg" class="grid"></div>
-  <div class="row"><button class="g" data-close>Tutup</button></div></div></dialog>
+<dialog id="dF"><div class="f"><h3 id="ft"></h3><div id="fg" class="grid"></div></div></dialog>
 
 <script>
 // ⚠️ Isi dengan URL Web App Apps Script (Deploy → Manage deployments)
@@ -136,8 +156,9 @@ async function go(fn, msg, after = load) {
 }
 
 function ui() {
-  $('#bl').hidden = lv() > 0; $('#me').hidden = !lv(); $('#bu').hidden = lv() < 2; $('#fab').hidden = !lv();
-  $('#nm').textContent = S.nama + ' · ' + S.role;
+  const l = lv();
+  $('#bl').hidden = l > 0; $('#bo').hidden = !l; $('#bu').hidden = l < 2; $('#fab').hidden = !l;
+  $('#nm').textContent = l ? S.nama + ' · ' + S.role : '';
 }
 
 function logout(expired) {
@@ -156,19 +177,28 @@ async function load() {
 }
 
 // ---------- render ----------
+const hue = s => Math.abs([...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 360;
+const isImg = v => /^(https?:|data:image|drive:)/.test(v);
 const icon = v => {
   v = String(v || '📱');
   if (v.startsWith('drive://')) v = 'https://drive.google.com/thumbnail?id=' + v.slice(8) + '&sz=w128';
-  return /^(https?:|data:image)/.test(v) ? `<img src="${h(v)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : h(v);
+  return isImg(v) ? `<img src="${h(v)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : h(v);
 };
+/** Ikon squircle; emoji diberi warna gradasi unik per nama (seperti ikon iOS) */
+const ico = a => {
+  const c = hue(a.nama);
+  return `<div class="ic"${isImg(String(a.icon)) ? '' : ` style="background:linear-gradient(160deg,hsl(${c} 85% 64%),hsl(${(c + 40) % 360} 75% 46%))"`}>${icon(a.icon)}</div>`;
+};
+/** Folder: kotak kaca berisi pratinjau mini (maks. 9 aplikasi) */
+const fold = g => `<div class="ic fo">${apps.filter(a => a.grup === g).slice(0, 9).map(a => ico(a).replace('class="ic"', 'class="mi"')).join('')}</div>`;
 const tile = (ic, name, attr, row) =>
-  `<div class="t" ${attr} role="button" tabindex="0"><div class="ic">${ic}</div><b>${h(name)}</b>` +
+  `<div class="t" ${attr} role="button" tabindex="0">${ic}<b>${h(name)}</b>` +
   (row && lv() ? `<button class="ed" data-e="${row}" title="Edit">✎</button>` : '') + '</div>';
 
 function render() {
   const cats = ['Semua', ...new Set(apps.map(a => a.kategori))];
   if (!cats.includes(cat)) cat = 'Semua';
-  $('#tabs').innerHTML = cats.map(c => `<button class="${c === cat ? 'on' : ''}" data-c="${h(c)}">${h(c)}</button>`).join('');
+  $('#tabs').innerHTML = cats.length > 2 ? cats.map(c => `<button class="${c === cat ? 'on' : ''}" data-c="${h(c)}">${h(c)}</button>`).join('') : '';
   $('#dk').innerHTML = cats.slice(1).map(c => `<option value="${h(c)}">`).join('');
   $('#dg').innerHTML = [...new Set(apps.map(a => a.grup).filter(Boolean))].map(g => `<option value="${h(g)}">`).join('');
   grid();
@@ -178,10 +208,12 @@ function grid() {
   const k = q.toLowerCase(), seen = new Set(), out = [];
   apps.filter(a => (cat === 'Semua' || a.kategori === cat) && (!k || (a.nama + ' ' + a.grup).toLowerCase().includes(k)))
     .forEach(a => {
-      if (a.grup && !k) { if (!seen.has(a.grup)) { seen.add(a.grup); out.push(tile('📁', a.grup, `data-g="${h(a.grup)}"`)); } }
-      else out.push(tile(icon(a.icon), a.nama, `data-r="${a.row}"`, a.row));
+      if (a.grup && !k) { if (!seen.has(a.grup)) { seen.add(a.grup); out.push(tile(fold(a.grup), a.grup, `data-g="${h(a.grup)}"`)); } }
+      else out.push(tile(ico(a), a.nama, `data-r="${a.row}"`, a.row));
     });
-  $('#grid').innerHTML = out.join('') || '<p class="mu">Tidak ada aplikasi.</p>';
+  const g = $('#grid');
+  g.innerHTML = out.join('') || '<p class="mu">Tidak ada aplikasi.</p>';
+  [...g.children].forEach((el, i) => el.style.setProperty('--i', Math.min(i, 24)));
 }
 
 function openApp(row) {
@@ -191,7 +223,7 @@ function openApp(row) {
 
 function openFolder(g) {
   $('#ft').textContent = g;
-  $('#fg').innerHTML = apps.filter(a => a.grup === g).map(a => tile(icon(a.icon), a.nama, `data-r="${a.row}"`, a.row)).join('');
+  $('#fg').innerHTML = apps.filter(a => a.grup === g).map(a => tile(ico(a), a.nama, `data-r="${a.row}"`, a.row)).join('');
   $('#dF').showModal();
 }
 
@@ -277,6 +309,13 @@ $('#fLogin').onsubmit = e => {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ip = e; $('#bi').hidden = false; });
 $('#bi').onclick = () => { ip.prompt(); $('#bi').hidden = true; };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const tick = () => {
+  const d = new Date();
+  $('#ck').textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+  $('#dt').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+};
+tick(); setInterval(tick, 15000);
 
 ui(); load();
 </script>

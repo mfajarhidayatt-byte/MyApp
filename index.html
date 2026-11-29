@@ -114,6 +114,29 @@ option{background:#1e293b}
 #dF .grid{grid-template-columns:repeat(3,1fr);gap:12px;max-height:320px;overflow-y:auto}
 #dF .app-icon-wrap{width:72px;height:72px;font-size:32px;border-radius:18px}
 #dF .app-label{font-size:12px}
+/* atur layout */
+.sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.sh .section-title{margin:0}
+.chip{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--tx2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:var(--tr)}
+.chip:hover{border-color:var(--primary-light);color:var(--tx)}
+.chip .material-icons-round{font-size:16px}
+.hint{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--tx2);margin:-8px 0 16px}
+.hint .material-icons-round{font-size:16px;color:var(--primary-light)}
+#ex{display:flex;gap:8px}
+@keyframes jig{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.edit .app-item:not(.drag){animation:jig .3s ease-in-out infinite alternate}
+.edit .app-item:nth-child(2n):not(.drag){animation-direction:alternate-reverse;animation-duration:.34s}
+.edit .app-item:hover{transform:none}
+.edit .app-icon-wrap{touch-action:none;cursor:grab}
+.app-item.drag{opacity:.25}
+.ghost{position:fixed!important;left:0;top:0;z-index:9000;pointer-events:none;transition:none!important;animation:none!important;filter:drop-shadow(0 12px 24px rgba(0,0,0,.5))}
+body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.app-item.grp .app-icon-wrap{transform:scale(1.18);box-shadow:0 0 0 3px var(--primary-light),0 0 30px rgba(59,130,246,.55)}
+.rm{position:absolute;top:4px;left:calc(50% - 56px);width:26px;height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--danger);color:#fff;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.4);z-index:3}
+.rm .material-icons-round{font-size:14px}
+#dF.out{outline:2px dashed var(--danger)}
+#fn{text-align:center;font-size:18px;font-weight:600}
+#dF .hint{justify-content:center;margin:0;text-align:center}
 /* splash */
 #splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s,visibility .6s}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none}
@@ -130,7 +153,7 @@ option{background:#1e293b}
   .grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
   .app-item{padding:10px 2px;gap:8px}
   .app-icon-wrap{width:clamp(60px,18vw,82px);height:clamp(60px,18vw,82px);font-size:clamp(22px,9vw,38px);border-radius:18px}
-  .ed{right:calc(50% - clamp(30px,9vw,41px) - 6px)}
+  .ed{right:calc(50% - clamp(30px,9vw,41px) - 6px)}.rm{left:calc(50% - clamp(30px,9vw,41px) - 6px)}
   .app-label{font-size:11px}
   .sk{height:90px}
   #fab{right:18px;bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -149,6 +172,7 @@ option{background:#1e293b}
   <div class="user-section">
     <button class="ib" id="bi" hidden title="Pasang aplikasi"><span class="material-icons-round">download</span></button>
     <button class="btn-login" id="bl"><span class="material-icons-round">lock</span>Login</button>
+    <div id="ex" hidden><button class="chip" id="cx">Batal</button><button class="btn-login" id="ok"><span class="material-icons-round">check</span>Selesai</button></div>
     <div id="uw" hidden>
       <div style="text-align:right"><div id="nm"></div><span id="rb" class="badge"></span></div>
       <button class="ib" id="bu" hidden title="Pengguna"><span class="material-icons-round">group</span></button>
@@ -160,7 +184,9 @@ option{background:#1e293b}
 <main>
   <nav id="tabs" class="category-tabs"></nav>
   <div class="search"><span class="material-icons-round">search</span><input id="q" type="search" placeholder="Cari aplikasi..." autocomplete="off"></div>
-  <div class="section-title"><span class="material-icons-round">apps</span><span id="st">Semua Aplikasi</span></div>
+  <div class="sh"><div class="section-title"><span class="material-icons-round">apps</span><span id="st">Semua Aplikasi</span></div>
+    <button class="chip" id="be" hidden><span class="material-icons-round">tune</span>Atur Layout</button></div>
+  <p class="hint" id="hint" hidden><span class="material-icons-round">info</span>Seret ikon untuk mengurutkan. Tahan ikon di atas ikon lain untuk membuat folder.</p>
   <div id="grid" class="grid"></div>
 </main>
 
@@ -195,7 +221,7 @@ option{background:#1e293b}
   </form>
 </div></dialog>
 
-<dialog id="dF"><div class="f"><h3 id="ft"></h3><div id="fg" class="grid"></div></div></dialog>
+<dialog id="dF"><div class="f"><h3 id="ft"></h3><input id="fn" hidden maxlength="40" placeholder="Nama folder" autocomplete="off"><div id="fg" class="grid"></div><p id="fh" class="hint" hidden>Seret ikon ke luar kotak ini untuk mengeluarkannya dari folder.</p></div></dialog>
 
 <script>
 // ⚠️ Isi dengan URL Web App Apps Script (Deploy → Manage deployments)
@@ -233,12 +259,15 @@ async function go(fn, msg, after = load) {
 }
 
 function ui() {
-  const l = lv();
-  $('#bl').hidden = l > 0; $('#bo').hidden = !l; $('#bu').hidden = l < 2; $('#fab').hidden = !l;
-  $('#nm').textContent = l ? S.nama : ''; $('#rb').textContent = l ? S.role.replace('_', ' ') : ''; $('#rb').className = 'badge ' + (S.role || ''); $('#uw').hidden = !l;
+  const l = lv(), e = !!E;
+  $('#bl').hidden = l > 0 || e; $('#uw').hidden = !l || e; $('#bo').hidden = !l; $('#bu').hidden = l < 2;
+  $('#fab').hidden = !l || e; $('#be').hidden = !l || e; $('#ex').hidden = !e; $('#hint').hidden = !e;
+  $('.search').hidden = e; $('#tabs').hidden = e; document.body.classList.toggle('edit', e);
+  $('#nm').textContent = l ? S.nama : ''; $('#rb').textContent = l ? S.role.replace('_', ' ') : ''; $('#rb').className = 'badge ' + (S.role || '');
 }
 
 function logout(expired) {
+  E = 0;
   const t = S.token; S = {};
   try { localStorage.removeItem('ak_s'); localStorage.removeItem('ak_c'); } catch {}
   if (t) fetch(API, { method: 'POST', body: JSON.stringify({ a: 'logout', t }) }).catch(() => {});
@@ -267,12 +296,14 @@ const ico = (a, cls = 'app-icon-wrap') => {
   return `<div class="${cls}"${im ? '' : ` style="background:linear-gradient(135deg,hsl(${c} 90% 65%/.2),hsl(${(c + 40) % 360} 80% 40%/.2))"`}>${icon(a.icon)}</div>`;
 };
 /** Folder: kaca berisi pratinjau mini (maks. 9 aplikasi) */
-const fold = g => `<div class="app-icon-wrap folder-icon-wrap"><div class="folder-preview-grid">${apps.filter(a => a.grup === g).slice(0, 9).map(a => ico(a, 'folder-mini-icon')).join('')}</div></div>`;
-const tile = (ic, name, attr, row) =>
+const fold = (g, l = apps.filter(a => a.grup === g)) => `<div class="app-icon-wrap folder-icon-wrap"><div class="folder-preview-grid">${l.slice(0, 9).map(a => ico(a, 'folder-mini-icon')).join('')}</div></div>`;
+const tile = (ic, name, attr, row, rm) =>
   `<div class="app-item" ${attr} role="button" tabindex="0">${ic}<span class="app-label">${h(name)}</span>` +
-  (row && lv() ? `<button class="ed" data-e="${row}" title="Edit"><span class="material-icons-round">edit</span></button>` : '') + '</div>';
+  (row && E ? `<button class="ed" data-e="${row}" title="Edit"><span class="material-icons-round">edit</span></button>` : '') +
+  (row && rm ? `<button class="rm" data-o="${row}" title="Keluarkan dari folder"><span class="material-icons-round">remove</span></button>` : '') + '</div>';
 
 function render() {
+  if (E) E = mk();
   const cats = ['Semua', ...new Set(apps.map(a => a.kategori))];
   if (!cats.includes(cat)) cat = 'Semua';
   $('#tabs').innerHTML = cats.length > 2 ? cats.map(c => `<button class="${c === cat ? 'on' : ''}" data-c="${h(c)}">${h(c)}</button>`).join('') : '';
@@ -282,6 +313,7 @@ function render() {
 }
 
 function grid() {
+  if (E) return gridE();
   const k = q.toLowerCase(), seen = new Set(), out = [];
   apps.filter(a => (cat === 'Semua' || a.kategori === cat) && (!k || (a.nama + ' ' + a.grup).toLowerCase().includes(k)))
     .forEach(a => {
@@ -300,13 +332,16 @@ function openApp(row) {
 }
 
 function openFolder(g) {
-  $('#ft').textContent = g;
-  $('#fg').innerHTML = apps.filter(a => a.grup === g).map(a => tile(ico(a), a.nama, `data-r="${a.row}"`, a.row)).join('');
-  $('#dF').showModal();
+  if (E) E.fo = E.L.find(x => x.g === g);
+  const l = E ? (E.fo ? E.fo.apps : []) : apps.filter(a => a.grup === g);
+  $('#ft').textContent = g; $('#ft').hidden = !!E; $('#fn').hidden = !E; $('#fn').value = g; $('#fh').hidden = !E;
+  $('#fg').innerHTML = l.map(a => tile(ico(a), a.nama, `data-r="${a.row}"`, a.row, E)).join('');
+  if (!$('#dF').open) $('#dF').showModal();
 }
 
 // ---------- admin: aplikasi ----------
 function editApp(row) {
+  if (E && E.dirty) return toast('Tekan Selesai dulu untuk menyimpan tata letak, lalu edit aplikasi');
   $('#dF').close();
   const a = apps.find(x => x.row === row) || { icon: '📱', role: 'umum', urutan: 999 }, f = $('#fApp').elements;
   ['nama', 'link', 'icon', 'role', 'urutan', 'kategori', 'grup', 'row'].forEach(k => f[k].value = a[k] ?? '');
@@ -355,16 +390,144 @@ $('#fUser').onsubmit = e => {
   go(async () => { await api('saveUser', Object.fromEntries(new FormData(e.target))); e.target.reset(); }, 'Tersimpan', users);
 };
 
+// ---------- atur layout: seret = urut, tahan di atas ikon lain = folder, seret keluar kotak = keluarkan ----------
+let E = 0, D, lpT, sup, lx, ly;
+const mk = () => {
+  const L = [], f = new Map();
+  [...apps].sort((x, y) => x.urutan - y.urutan || x.row - y.row).forEach(a => {
+    if (!a.grup) return L.push({ a });
+    if (!f.has(a.grup)) { const o = { g: a.grup, apps: [] }; f.set(a.grup, o); L.push(o); }
+    f.get(a.grup).apps.push(a);
+  });
+  return { L, dirty: 0 };
+};
+function gridE() {
+  $('#grid').innerHTML = E.L.map((x, i) => x.g
+    ? tile(fold(x.g, x.apps), x.g, `data-g="${h(x.g)}" data-i="${i}"`)
+    : tile(ico(x.a), x.a.nama, `data-r="${x.a.row}" data-i="${i}"`, x.a.row)).join('') || '<p class="mu">Belum ada aplikasi.</p>';
+}
+const uniq = b => { const n = new Set(E.L.filter(x => x.g).map(x => x.g.toLowerCase())); let s = b, i = 1; while (n.has(s.toLowerCase())) s = b + ' ' + ++i; return s; };
+function join(s, t) {                         // s = ikon yang diseret, t = sasaran (ikon / folder)
+  E.L.splice(E.L.indexOf(s), 1);
+  if (t.g) { t.apps.push(s.a); return t.g; }
+  const g = uniq('Folder Baru');
+  E.L[E.L.indexOf(t)] = { g, apps: [t.a, s.a] };
+  return g;
+}
+function leave(fo, a) {                       // keluarkan dari folder; folder sisa 1 isi otomatis dibubarkan
+  const i = E.L.indexOf(fo), rest = fo.apps.filter(x => x !== a);
+  const keep = rest.length > 1 ? [{ g: fo.g, apps: rest }] : rest.map(x => ({ a: x }));
+  E.L.splice(i, 1, ...keep, { a });
+  E.dirty = 1; E.fo = keep[0] && keep[0].g ? keep[0] : 0;
+  if (E.fo) openFolder(E.fo.g); else $('#dF').close();
+  gridE();
+}
+function enter() {
+  if (E || !lv()) return;
+  q = ''; $('#q').value = ''; cat = 'Semua'; E = 1; render(); ui();
+  toast('Mode atur layout aktif');
+}
+$('#be').onclick = enter;
+$('#cx').onclick = () => {
+  if (E.dirty && !confirm('Buang perubahan tata letak?')) return;
+  E = 0; $('#dF').open && $('#dF').close(); ui(); render();
+};
+$('#ok').onclick = () => {
+  let n = 0;
+  const it = E.L.flatMap(x => x.g ? x.apps.map(a => [a, ++n, x.g]) : [[x.a, ++n, '']])
+    .filter(([a, u, g]) => a.urutan !== u || (a.grup || '') !== g).map(([a, u, g]) => ({ row: a.row, urutan: u, grup: g }));
+  $('#dF').open && $('#dF').close();
+  go(async () => {
+    if (!it.length) return;
+    try { await api('layout', { items: it }); }
+    catch (e) { throw e.message === 'Aksi tidak dikenal' ? new Error('Backend belum diperbarui: tempel Code.gs baru lalu deploy ulang') : e; }
+  }, 'Tata letak disimpan', async () => { E = 0; ui(); await load(); });
+};
+$('#fn').onchange = e => {
+  const v = e.target.value.trim().slice(0, 40), fo = E && E.fo;
+  if (!fo) return;
+  if (!v || E.L.some(x => x.g && x !== fo && x.g.toLowerCase() === v.toLowerCase())) {
+    e.target.value = fo.g; return toast(v ? 'Nama folder sudah dipakai' : 'Nama folder tidak boleh kosong');
+  }
+  fo.g = v; E.dirty = 1; gridE();
+};
+$('#dF').addEventListener('close', () => { if (E) { E.fo = 0; gridE(); } });
+
+addEventListener('pointerdown', e => {
+  sup = 0; lx = e.clientX; ly = e.clientY;
+  const t = e.target.closest('.app-item'), box = t && t.parentElement;
+  if (!t || e.button || e.target.closest('.ed,.rm') || !/^(grid|fg)$/.test(box.id)) return;
+  if (E) D = { t, box, x: lx, y: ly };
+  else if (lv() && box.id === 'grid') lpT = setTimeout(() => { enter(); sup = 1; navigator.vibrate && navigator.vibrate(40); }, 650);
+});
+addEventListener('pointermove', e => {
+  if (lpT && Math.hypot(e.clientX - lx, e.clientY - ly) > 8) clearTimeout(lpT);
+  if (!D) return;
+  if (!D.on) {
+    if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 6) return;
+    const r = D.t.getBoundingClientRect(), g = D.t.cloneNode(true);
+    D.on = 1; D.w = r.width; D.h = r.height; g.classList.add('ghost'); g.style.width = r.width + 'px';
+    document.body.append(g); D.g = g; D.t.classList.add('drag'); document.body.classList.add('dragging');
+  }
+  drag(e);
+});
+function drag(e) {
+  D.g.style.transform = `translate(${e.clientX - D.w / 2}px,${e.clientY - D.h / 2}px) scale(1.08)`;
+  if (D.box.id === 'grid') { if (e.clientY < 110) scrollBy(0, -14); else if (e.clientY > innerHeight - 110) scrollBy(0, 14); }
+  else {
+    const r = $('#dF').getBoundingClientRect();
+    D.out = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    $('#dF').classList.toggle('out', D.out);
+    if (D.out) return;
+  }
+  const el = document.elementFromPoint(e.clientX, e.clientY), tg = el && el.closest('.app-item');
+  const t = tg && tg !== D.t && tg.parentElement === D.box ? tg : null;
+  if (t !== D.tg) { clearTimeout(D.gt); D.gt = 0; D.grp && D.grp.classList.remove('grp'); D.grp = 0; D.tg = t; }
+  if (!t) return;
+  const r = t.getBoundingClientRect(), rx = (e.clientX - r.left) / r.width;
+  if (D.box.id === 'grid' && !D.t.dataset.g && rx > .3 && rx < .7 && Math.abs(e.clientY - r.top - r.height / 2) < r.height * .35) {
+    if (!D.gt && !D.grp) D.gt = setTimeout(() => { t.classList.add('grp'); D.grp = t; navigator.vibrate && navigator.vibrate(25); }, 280);
+    return;
+  }
+  clearTimeout(D.gt); D.gt = 0; D.grp && D.grp.classList.remove('grp'); D.grp = 0;
+  const ref = rx < .5 ? t : t.nextSibling;
+  if (ref !== D.t && ref !== D.t.nextSibling) D.box.insertBefore(D.t, ref);
+}
+function end(cancel) {
+  clearTimeout(lpT);
+  const d = D; D = 0;
+  if (!d || !d.on) return;
+  clearTimeout(d.gt); d.g.remove(); d.t.classList.remove('drag'); document.body.classList.remove('dragging'); $('#dF').classList.remove('out');
+  sup = 1; setTimeout(() => sup = 0, 80);
+  if (cancel) { d.grp && d.grp.classList.remove('grp'); return d.box.id === 'grid' ? gridE() : openFolder(E.fo.g); }
+  E.dirty = 1;
+  if (d.box.id === 'grid') {
+    const s = E.L[+d.t.dataset.i], to = d.grp && E.L[+d.grp.dataset.i];
+    if (to) {
+      const isNew = !to.g, g = join(s, to); gridE();
+      if (isNew) { openFolder(g); setTimeout(() => $('#fn').select(), 80); } else toast('Masuk ke folder “' + g + '”');
+    } else { E.L = [...d.box.children].map(el => E.L[+el.dataset.i]); gridE(); }
+  } else {
+    const fo = E.fo, a = fo.apps.find(x => x.row === +d.t.dataset.r);
+    if (d.out) leave(fo, a); else fo.apps = [...d.box.children].map(el => fo.apps.find(x => x.row === +el.dataset.r));
+  }
+}
+addEventListener('pointerup', () => end());
+addEventListener('pointercancel', () => end(1));
+document.addEventListener('contextmenu', e => lv() && e.target.closest('.app-item') && e.preventDefault());
+
 // ---------- event ----------
 document.onclick = e => {
-  const el = e.target.closest('[data-c],[data-e],[data-g],[data-r],[data-u],[data-x],[data-close]');
+  if (sup) return;
+  const el = e.target.closest('[data-c],[data-e],[data-g],[data-r],[data-u],[data-x],[data-o],[data-close]');
   if (!el) return;
   const d = el.dataset;
   if (d.close !== undefined) el.closest('dialog').close();
   else if (d.c) { cat = d.c; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b === el)); grid(); }
   else if (d.e) editApp(+d.e);
+  else if (d.o) leave(E.fo, E.fo.apps.find(x => x.row === +d.o));
   else if (d.g) openFolder(d.g);
-  else if (d.r) openApp(+d.r);
+  else if (d.r) E || openApp(+d.r);
   else if (d.u) editUser(+d.u);
   else if (d.x && confirm('Hapus pengguna ini?')) go(() => api('delUser', { row: +d.x }), 'Terhapus', users);
 };

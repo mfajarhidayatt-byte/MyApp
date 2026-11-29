@@ -32,7 +32,8 @@ button,input,select{font:inherit}
 .header-inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
 .logo-section{display:flex;align-items:center;gap:12px;min-width:0}
 .logo-icon{width:42px;height:42px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));display:grid;place-items:center;color:#fff;box-shadow:0 4px 15px rgba(37,99,235,.3)}
-.logo-icon .material-icons-round{font-size:24px}
+img.logo-icon{display:block;object-fit:cover;background:none;border-radius:22%}
+#splash img.logo-icon{border-radius:22%}
 .logo-text h1{font-size:16px;font-weight:700;line-height:1.2}
 .logo-text span{font-size:11px;color:var(--tx2)}
 .user-section{display:flex;align-items:center;gap:10px;flex:none}
@@ -141,7 +142,6 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 #splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s,visibility .6s}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none}
 #splash .logo-icon{width:120px;height:120px;border-radius:28px;box-shadow:0 20px 60px rgba(37,99,235,.3),0 0 80px rgba(37,99,235,.15);animation:in 1.2s cubic-bezier(.16,1,.3,1) both}
-#splash .logo-icon .material-icons-round{font-size:60px}
 #splash b{font-size:32px;font-weight:800;letter-spacing:3px;margin-top:24px}
 #splash small{font-size:12px;color:var(--tx3);letter-spacing:1px;margin-top:8px}
 @media(max-width:640px){
@@ -162,11 +162,11 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 </style>
 </head>
 <body>
-<div id="splash"><div class="logo-icon"><span class="material-icons-round">apps</span></div><b>MyApp</b></div>
+<div id="splash"><img class="logo-icon" src="icon-512.png" alt="" draggable="false"><b>MyApp</b></div>
 
 <header class="header"><div class="header-inner">
   <div class="logo-section">
-    <div class="logo-icon"><span class="material-icons-round">apps</span></div>
+    <img class="logo-icon" src="icon-192.png" alt="" draggable="false">
     <div class="logo-text"><h1>MyApp</h1></div>
   </div>
   <div class="user-section">
